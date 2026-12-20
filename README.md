@@ -104,6 +104,13 @@
             color: white;
             margin-top: 10px;
         }
+        .btn-test {
+            background-color: #6c757d;
+            color: white;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
         .btn-danger {
             background-color: #dc3545;
             color: white;
@@ -114,15 +121,16 @@
         }
         .status {
             text-align: center;
-            padding: 10px;
-            margin-top: 10px;
+            padding: 12px;
+            margin-top: 12px;
             border-radius: 6px;
             font-size: 0.9rem;
             display: none;
+            line-height: 1.4;
         }
-        .status.success { background: #d4edda; color: #155724; display: block; }
-        .status.error { background: #f8d7da; color: #721c24; display: block; }
-        .status.loading { background: #cce5ff; color: #004085; display: block; }
+        .status.success { background: #d4edda; color: #155724; display: block; border: 1px solid #c3e6cb; }
+        .status.error { background: #f8d7da; color: #721c24; display: block; border: 1px solid #f5c6cb; }
+        .status.loading { background: #cce5ff; color: #004085; display: block; border: 1px solid #b8daff; }
 
         .section-title {
             font-size: 1rem;
@@ -167,10 +175,17 @@
             color: #606770;
             line-height: 1.5;
         }
+        .history-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px solid #eee;
+        }
         .history-total {
             font-weight: bold;
             color: #1c1e21;
-            margin-top: 4px;
             font-size: 0.95rem;
         }
     </style>
@@ -218,6 +233,7 @@
     </form>
 
     <button type="button" onclick="sendFullReportToTelegram()" class="btn btn-secondary">📤 إرسال التقرير الشامل الآن</button>
+    <button type="button" onclick="testTelegram()" class="btn btn-test">🔔 اختبار الاتصال ببوت تلجرام</button>
     
     <div id="statusMsg" class="status"></div>
 </div>
@@ -233,7 +249,6 @@
 </div>
 
 <script>
-    // إعدادات بوت تلجرام
     const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
     const CHAT_ID = "910021564";
     const STORAGE_KEY = "home_finishing_expenses_v1";
@@ -243,15 +258,12 @@
         "الألمنيوم", "الحديد", "الخشب", "أعمال أخرى"
     ];
 
-    // تحميل البيانات المحفوظة
     let expenses = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-    // تنسيق الأرقام بفواصل الآلاف
     function formatNum(num) {
         return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
     }
 
-    // الحصول على التاريخ والوقت الحالي
     function getCurrentDateTime() {
         const now = new Date();
         const date = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -259,7 +271,6 @@
         return `${date} - ${time}`;
     }
 
-    // تحديث الواجهة
     function renderUI() {
         let grandTotal = 0;
         let catTotals = {};
@@ -274,11 +285,9 @@
             }
         });
 
-        // تحديث الإجمالي الكلي
         document.getElementById('grandTotal').innerText = formatNum(grandTotal);
         document.getElementById('itemsCount').innerText = expenses.length;
 
-        // تحديث ملخص الأقسام
         const summaryDiv = document.getElementById('categorySummary');
         summaryDiv.innerHTML = '';
         CATEGORIES.forEach(cat => {
@@ -290,7 +299,6 @@
             `;
         });
 
-        // تحديث سجل العمليات (الأحدث في الأعلى)
         const historyDiv = document.getElementById('historyList');
         historyDiv.innerHTML = '';
         if (expenses.length === 0) {
@@ -302,8 +310,3 @@
             historyDiv.innerHTML += `
                 <div class="history-item">
                     <div class="history-header">
-                        <span class="badge">${item.category}</span>
-                        <span style="font-size:0.75rem; color:#888;">${item.date}</span>
-                    </div>
-                    <div style="font-weight:bold; font-size:1rem; margin:4px 0;">${item.name}</div>
-                    <div class="history-details">
