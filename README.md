@@ -1,167 +1,309 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>حاسبة تكاليف إكساء منزل</title>
-<style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:10px;min-height:100vh}
-  .container{max-width:520px;margin:0 auto}
-  h1{font-size:1.25rem;text-align:center;color:#38bdf8;margin:8px 0 4px}
-  .sub{text-align:center;color:#94a3b8;font-size:.8rem;margin-bottom:12px}
-  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:14px}
-  .card h2{font-size:1rem;color:#fbbf24;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
-  .addbtn{background:#065f46;color:#d1fae5;border:1px solid #10b981;border-radius:8px;font-size:.75rem;padding:4px 10px;cursor:pointer}
-  .addbtn:active{background:#10b981}
-  table{width:100%;border-collapse:collapse;font-size:.8rem}
-  th{background:#0f172a;color:#7dd3fc;padding:6px 4px;font-weight:600;border-radius:6px}
-  th,td{padding:6px 3px;text-align:center;border-bottom:1px solid #334155}
-  input{width:100%;background:#0b1220;border:1px solid #475569;border-radius:8px;color:#e2e8f0;padding:8px 6px;font-size:.85rem;text-align:center}
-  input:focus{outline:none;border-color:#38bdf8}
-  input[type=text]{text-align:right}
-  .rowtotal{font-weight:700;color:#34d399;white-space:nowrap}
-  .del{background:#7f1d1d;color:#fca5a5;border:none;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:.75rem}
-  .tot-row{background:#14532d;color:#bbf7d0;font-weight:700}
-  .grand{background:#0c4a6e;border:2px solid #0ea5e9;border-radius:14px;padding:14px;text-align:center;margin:16px 0}
-  .grand .lbl{font-size:.9rem;color:#bae6fd}
-  .grand .val{font-size:1.7rem;font-weight:800;color:#22d3ee;margin-top:4px}
-  .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:10px}
-  .btn-send{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
-  .btn-copy{background:#334155;color:#e2e8f0}
-  .btn:active{transform:scale(.98)}
-  .status{text-align:center;font-size:.85rem;min-height:22px;margin-bottom:8px}
-  .ok{color:#34d399}.err{color:#f87171}
-  #report{width:100%;height:160px;background:#0b1220;border:1px solid #475569;border-radius:10px;color:#a5f3fc;font-size:.75rem;padding:8px;font-family:monospace;direction:ltr;text-align:left}
-  .datebox{text-align:center;color:#fbbf24;font-size:.85rem;margin-bottom:10px}
-  @media(max-width:380px){th,td,input{font-size:.72rem;padding:5px 2px}}
-</style>
-<base target="_blank">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة إكساء المنزل</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Tahoma, sans-serif;
+        }
+        body {
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            width: 100%;
+            overflow-x: hidden;
+            padding-bottom: 40px;
+        }
+        .header {
+            background: linear-gradient(135deg, #0088cc, #005f8f);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+        .total-banner {
+            background: rgba(255,255,255,0.15);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .card {
+            background: white;
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 10px;
+            border-top: 1px solid #e4e6eb;
+            border-bottom: 1px solid #e4e6eb;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: #4b4f56;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd0d5;
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #f5f6f7;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0088cc;
+            background-color: #fff;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row .form-group {
+            flex: 1;
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background-color: #0088cc;
+            color: white;
+        }
+        .btn-primary:active {
+            background-color: #006699;
+        }
+        .btn-secondary {
+            background-color: #28a745;
+            color: white;
+            margin-top: 10px;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            width: auto;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .status.success { background: #d4edda; color: #155724; display: block; }
+        .status.error { background: #f8d7da; color: #721c24; display: block; }
+        .status.loading { background: #cce5ff; color: #004085; display: block; }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #0088cc;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 6px;
+        }
+        .cat-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e4e6eb;
+            font-size: 0.95rem;
+        }
+        .cat-summary-item:last-child { border-bottom: none; }
+        
+        .history-item {
+            background: #f9f9f9;
+            border: 1px solid #e4e6eb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .badge {
+            background: #e1f5fe;
+            color: #0277bd;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .history-details {
+            font-size: 0.85rem;
+            color: #606770;
+            line-height: 1.5;
+        }
+        .history-total {
+            font-weight: bold;
+            color: #1c1e21;
+            margin-top: 4px;
+            font-size: 0.95rem;
+        }
+    </style>
 </head>
 <body>
-<div class="container">
-  <h1>🏠 حاسبة تكاليف إكساء منزل</h1>
-  <div class="sub">مواد البناء • كهرباء • صحية • عمار • بواب • خشب • ألمنيوم • بلاط • طينة • دهان • أخرى</div>
-  <div class="datebox" id="dateBox"></div>
 
-  <div id="categories"></div>
+<div class="header">
+    <h1>🏗️ سجل تكاليف إكساء المنزل</h1>
+    <div class="total-banner">الإجمالي الكلي: <span id="grandTotal">0</span></div>
+</div>
 
-  <div class="grand">
-    <div class="lbl">💰 التكلفة الإجمالية لجميع الأعمال</div>
-    <div class="val" id="grandTotal">0 دينار</div>
-  </div>
+<div class="card">
+    <form id="expenseForm">
+        <div class="form-group">
+            <label>القسم (اختر من متعدد)</label>
+            <select id="category" required>
+                <option value="العمار">🧱 العمار</option>
+                <option value="الصحية">🚰 الصحية</option>
+                <option value="الكهرباء">⚡ الكهرباء</option>
+                <option value="البلاط">🔲 البلاط</option>
+                <option value="الألمنيوم">🪟 الألمنيوم</option>
+                <option value="الحديد">⛓️ الحديد</option>
+                <option value="الخشب">🚪 الخشب</option>
+                <option value="أعمال أخرى">🛠️ أعمال أخرى</option>
+            </select>
+        </div>
 
-  <button class="btn btn-send" onclick="sendReport()">📤 إرسال التقرير إلى تلغرام</button>
-  <button class="btn btn-copy" onclick="copyReport()">📋 نسخ التقرير (احتياطي)</button>
-  <div class="status" id="status"></div>
-  <textarea id="report" readonly placeholder="التقرير يُولّد هنا تلقائياً..."></textarea>
+        <div class="form-group">
+            <label>اسم المادة أو العمل</label>
+            <input type="text" id="itemName" placeholder="مثال: اسمنت، تمديد أنابيب، أجرة معلم..." required>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>الكمية / العدد</label>
+                <input type="number" id="quantity" step="any" min="0.01" placeholder="0" required>
+            </div>
+            <div class="form-group">
+                <label>السعر الإفرادي</label>
+                <input type="number" id="unitPrice" step="any" min="0" placeholder="0" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">➕ إضافة وإرسال التقرير لتلجرام</button>
+    </form>
+
+    <button type="button" onclick="sendFullReportToTelegram()" class="btn btn-secondary">📤 إرسال التقرير الشامل الآن</button>
+    
+    <div id="statusMsg" class="status"></div>
+</div>
+
+<div class="card">
+    <div class="section-title">📊 ملخص المصاريف حسب الأقسام</div>
+    <div id="categorySummary"></div>
+</div>
+
+<div class="card">
+    <div class="section-title">📝 سجل العمليات المحفوظة (<span id="itemsCount">0</span>)</div>
+    <div id="historyList"></div>
 </div>
 
 <script>
-const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
-const CHAT_ID   = "910021564";
+    // إعدادات بوت تلجرام
+    const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
+    const CHAT_ID = "910021564";
+    const STORAGE_KEY = "home_finishing_expenses_v1";
 
-const CATS = [
-  ["بناء","مواد البناء"],["كهرباء","الأعمال الكهربائية"],["صحية","الأعمال الصحية"],
-  ["عمار","الأعمال العمار/الإنشائية"],["بواب","الأبواب"],["خشب","الأخشاب والنجارة"],
-  ["المنيوم","الألمنيوم والشبابيك"],["بلاط","البلاط والسيراميك"],["طينة","الطينة والمحارة"],
-  ["دهان","الدهانات"],["اخرى","بنود أخرى"]
-];
+    const CATEGORIES = [
+        "العمار", "الصحية", "الكهرباء", "البلاط", 
+        "الألمنيوم", "الحديد", "الخشب", "أعمال أخرى"
+    ];
 
-let idx = 0;
-function addRow(cat){
-  const tb = document.getElementById('tb-'+cat);
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td><input type="text" placeholder="اسم المادة / البند" oninput="update()"></td>
-    <td><input type="number" min="0" step="any" placeholder="0" oninput="update()"></td>
-    <td><input type="number" min="0" step="any" placeholder="0" oninput="update()"></td>
-    <td class="rowtotal">0</td>
-    <td><button class="del" onclick="this.closest('tr').remove();update()">✖</button></td>`;
-  tb.appendChild(tr);
-}
+    // تحميل البيانات المحفوظة
+    let expenses = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-function build(){
-  const c = document.getElementById('categories');
-  CATS.forEach(([id,name])=>{
-    const div = document.createElement('div');
-    div.className='card';
-    div.innerHTML = `<h2>📦 ${name} <button class="addbtn" onclick="addRow('${id}')">+ إضافة</button></h2>
-      <table><thead><tr><th>المادة / البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead>
-      <tbody id="tb-${id}"></tbody>
-      <tfoot><tr class="tot-row"><td colspan="3">مجموع ${name}</td><td id="sum-${id}">0</td><td></td></tr></tfoot></table>`;
-    c.appendChild(div);
-    addRow(id); addRow(id);
-  });
-}
+    // تنسيق الأرقام بفواصل الآلاف
+    function formatNum(num) {
+        return Number(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
 
-function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-US'); }
+    // الحصول على التاريخ والوقت الحالي
+    function getCurrentDateTime() {
+        const now = new Date();
+        const date = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
+        const time = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+        return `${date} - ${time}`;
+    }
 
-function update(){
-  let grand = 0;
-  CATS.forEach(([id])=>{
-    let sum = 0;
-    document.querySelectorAll('#tb-'+id+' tr').forEach(tr=>{
-      const inp = tr.querySelectorAll('input');
-      const q = parseFloat(inp[1].value)||0, p = parseFloat(inp[2].value)||0;
-      const t = q*p; sum += t;
-      tr.cells[3].textContent = fmt(t);
-    });
-    document.getElementById('sum-'+id).textContent = fmt(sum);
-    grand += sum;
-  });
-  document.getElementById('grandTotal').textContent = fmt(grand)+' دينار';
-  document.getElementById('report').value = makeReport();
-}
+    // تحديث الواجهة
+    function renderUI() {
+        let grandTotal = 0;
+        let catTotals = {};
+        CATEGORIES.forEach(c => catTotals[c] = 0);
 
-function makeReport(){
-  const now = new Date();
-  const d = now.toLocaleDateString('ar-IQ')+' - '+now.toLocaleTimeString('ar-IQ');
-  let txt = '🏠 *تقرير تكاليف إكساء منزل*\n📅 التاريخ: '+d+'\n━━━━━━━━━━━━━━\n';
-  let grand = 0;
-  CATS.forEach(([id,name])=>{
-    let sum = 0, has = false;
-    document.querySelectorAll('#tb-'+id+' tr').forEach(tr=>{
-      const inp = tr.querySelectorAll('input');
-      const n = inp[0].value.trim(), q = parseFloat(inp[1].value)||0, p = parseFloat(inp[2].value)||0;
-      if(n || q>0 || p>0){ has = true; sum += q*p;
-        txt += '▫️ '+n+' | كمية: '+q+' | سعر: '+fmt(p)+' | إجمالي: '+fmt(q*p)+'\n'; }
-    });
-    if(has) txt += '💠 مجموع '+name+': *'+fmt(sum)+'*\n━━━━━━━━━━━━━━\n';
-    grand += sum;
-  });
-  txt += '💰 *الإجمالي الكلي: '+fmt(grand)+' دينار*';
-  return txt;
-}
+        expenses.forEach(item => {
+            grandTotal += item.total;
+            if (catTotals[item.category] !== undefined) {
+                catTotals[item.category] += item.total;
+            } else {
+                catTotals["أعمال أخرى"] += item.total;
+            }
+        });
 
-function setStatus(msg, cls){ const s=document.getElementById('status'); s.textContent=msg; s.className='status '+cls; }
+        // تحديث الإجمالي الكلي
+        document.getElementById('grandTotal').innerText = formatNum(grandTotal);
+        document.getElementById('itemsCount').innerText = expenses.length;
 
-async function sendReport(){
-  const text = document.getElementById('report').value;
-  if(!text.includes('▫️') && !text.includes('مجموع')){ setStatus('⚠️ أدخل بيانات أولاً','err'); return; }
-  setStatus('⏳ جارٍ الإرسال...','');
-  const url = 'https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage';
-  const payload = {chat_id:CHAT_ID, text:text, parse_mode:'Markdown'};
-  try{
-    const res = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    const j = await res.json();
-    if(j.ok){ setStatus('✅ تم إرسال التقرير بنجاح','ok'); return; }
-    setStatus('❌ رد تلغرام: '+(j.description||'خطأ غير معروف'),'err');
-  }catch(e){
-    setStatus('⚠️ تعذّر الإرسال المباشر من المتصفح (CORS). انسخ التقرير والصقه في المحادثة.','err');
-    copyReport(true);
-  }
-}
+        // تحديث ملخص الأقسام
+        const summaryDiv = document.getElementById('categorySummary');
+        summaryDiv.innerHTML = '';
+        CATEGORIES.forEach(cat => {
+            summaryDiv.innerHTML += `
+                <div class="cat-summary-item">
+                    <span>${cat}</span>
+                    <strong>${formatNum(catTotals[cat])}</strong>
+                </div>
+            `;
+        });
 
-async function copyReport(silent){
-  const r = document.getElementById('report');
-  r.select(); r.setSelectionRange(0,999999);
-  try{ await navigator.clipboard.writeText(r.value); if(!silent) setStatus('📋 تم نسخ التقرير','ok'); }
-  catch(e){ document.execCommand('copy'); if(!silent) setStatus('📋 تم نسخ التقرير (طريقة بديلة)','ok'); }
-}
+        // تحديث سجل العمليات (الأحدث في الأعلى)
+        const historyDiv = document.getElementById('historyList');
+        historyDiv.innerHTML = '';
+        if (expenses.length === 0) {
+            historyDiv.innerHTML = '<p style="text-align:center; color:#888; font-size:0.9rem;">لا توجد مصاريف مسجلة بعد.</p>';
+            return;
+        }
 
-document.getElementById('dateBox').textContent = '📅 '+new Date().toLocaleDateString('ar-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-build();
-update();
-</script>
-</body>
-</html>
+        [...expenses].reverse().forEach((item) => {
+            historyDiv.innerHTML += `
+                <div class="history-item">
+                    <div class="history-header">
+                        <span class="badge">${item.category}</span>
+                        <span style="font-size:0.75rem; color:#888;">${item.date}</span>
+                    </div>
+                    <div style="font-weight:bold; font-size:1rem; margin:4px 0;">${item.name}</div>
+                    <div class="history-details">
