@@ -1,10 +1,9 @@
-# Home
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>حاسبة تكاليف الإكساء</title>
+    <title>حاسبة تكاليف الإكساء + تليجرام</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -14,7 +13,7 @@
             padding: 20px;
         }
         .container {
-            max-width: 850px;
+            max-width: 900px;
             margin: 0 auto;
             background: #fff;
             padding: 25px;
@@ -24,7 +23,20 @@
         h1 {
             text-align: center;
             color: #2c3e50;
-            margin-bottom: 25px;
+            margin-bottom: 20px;
+        }
+        .tg-settings {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #b6d4fe;
+        }
+        .tg-settings label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #084298;
         }
         .form-grid {
             display: grid;
@@ -51,14 +63,18 @@
         button:hover {
             background-color: #219150;
         }
+        .btn-tg {
+            background-color: #0088cc;
+            margin-top: 10px;
+        }
+        .btn-tg:hover {
+            background-color: #006699;
+        }
         .btn-delete {
             background-color: #e74c3c;
             padding: 6px 10px;
             font-size: 13px;
             width: auto;
-        }
-        .btn-delete:hover {
-            background-color: #c0392b;
         }
         .btn-clear {
             background-color: #7f8c8d;
@@ -80,9 +96,6 @@
         th {
             background-color: #2c3e50;
             color: white;
-        }
-        tr:hover {
-            background-color: #f9f9f9;
         }
         .summary {
             margin-top: 25px;
@@ -112,6 +125,12 @@
             border-radius: 20px;
             font-size: 14px;
         }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -119,8 +138,13 @@
 <div class="container">
     <h1>حاسبة تكاليف إكساء المنزل</h1>
 
+    <div class="tg-settings">
+        <label for="chatId">معرّف محادثة تليجرام (Chat ID):</label>
+        <input type="text" id="chatId" placeholder="أدخل معرّف المحادثة هنا (مثال: 123456789)" onchange="saveChatId()">
+    </div>
+
     <div class="form-grid">
-        <input type="text" id="itemName" placeholder="اسم المادة أو العمل (مثال: سيراميك)">
+        <input type="text" id="itemName" placeholder="اسم المادة أو العمل">
         <select id="itemCategory">
             <option value="بلاط وجرانيت">بلاط وجرانيت</option>
             <option value="كهرباء">كهرباء</option>
@@ -134,7 +158,8 @@
         <input type="number" id="itemQty" placeholder="الكمية" min="0" step="any">
         <input type="number" id="itemPrice" placeholder="سعر الوحدة" min="0" step="any">
     </div>
-    <button onclick="addItem()">+ إضافة إلى القائمة</button>
+    <button onclick="addItem()">+ إضافة وإرسال تقرير لتليجرام</button>
+    <div id="statusMsg" class="status-msg"></div>
 
     <table>
         <thead>
@@ -144,6 +169,7 @@
                 <th>الكمية</th>
                 <th>سعر الوحدة</th>
                 <th>الإجمالي</th>
+                <th>التاريخ</th>
                 <th>حذف</th>
             </tr>
         </thead>
@@ -157,11 +183,43 @@
         <div class="total-box" id="grandTotal">0</div>
     </div>
 
+    <button class="btn-tg" onclick="sendFullReport()">📤 إرسال التقرير الشامل الآن إلى تليجرام</button>
     <button class="btn-clear" onclick="clearAll()">مسح جميع البيانات</button>
 </div>
 
 <script>
+    const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
     let items = JSON.parse(localStorage.getItem('finishingItems')) || [];
+
+    // استرجاع Chat ID المحفوظ
+    document.getElementById('chatId').value = localStorage.getItem('tgChatId') || "";
+
+    function saveChatId() {
+        const chatId = document.getElementById('chatId').value.trim();
+        localStorage.setItem('tgChatId', chatId);
+    }
+
+    function getCurrentDate() {
+        const now = new Date();
+        return now.toLocaleDateString('ar-EG', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    function getCalculations() {
+        let grandTotal = 0;
+        let categoryTotals = {};
+        items.forEach(item => {
+            const total = item.qty * item.price;
+            grandTotal += total;
+            categoryTotals[item.category] = (categoryTotals[item.category] || 0) + total;
+        });
+        return { grandTotal, categoryTotals };
+    }
 
     function render() {
         const tbody = document.getElementById('itemsTable');
@@ -169,20 +227,17 @@
         tbody.innerHTML = '';
         catSummary.innerHTML = '';
 
-        let grandTotal = 0;
-        let categoryTotals = {};
+        const { grandTotal, categoryTotals } = getCalculations();
 
         items.forEach((item, index) => {
             const total = item.qty * item.price;
-            grandTotal += total;
-            categoryTotals[item.category] = (categoryTotals[item.category] || 0) + total;
-
             const row = `<tr>
                 <td>${item.name}</td>
                 <td>${item.category}</td>
                 <td>${item.qty}</td>
                 <td>${item.price.toLocaleString()}</td>
                 <td><strong>${total.toLocaleString()}</strong></td>
+                <td>${item.date || '-'}</td>
                 <td><button class="btn-delete" onclick="deleteItem(${index})">حذف</button></td>
             </tr>`;
             tbody.innerHTML += row;
@@ -196,6 +251,46 @@
         localStorage.setItem('finishingItems', JSON.stringify(items));
     }
 
+    async function sendToTelegram(messageText) {
+        const chatId = document.getElementById('chatId').value.trim();
+        const statusEl = document.getElementById('statusMsg');
+
+        if (!chatId) {
+            statusEl.style.color = "#e74c3c";
+            statusEl.innerText = "⚠️ تم الحفظ محلياً، لكن يرجى إدخال معرّف المحادثة (Chat ID) للإرسال إلى تليجرام.";
+            return;
+        }
+
+        statusEl.style.color = "#0088cc";
+        statusEl.innerText = "⏳ جاري إرسال التقرير إلى تليجرام...";
+
+        const url = `https://telegram.org{BOT_TOKEN}/sendMessage`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: messageText,
+                    parse_mode: 'HTML'
+                })
+            });
+
+            const data = await response.json();
+            if (data.ok) {
+                statusEl.style.color = "#27ae60";
+                statusEl.innerText = "✅ تم إرسال التقرير إلى تليجرام بنجاح!";
+            } else {
+                statusEl.style.color = "#e74c3c";
+                statusEl.innerText = "❌ فشل الإرسال: " + (data.description || "تأكد من Chat ID ومن تفعيل البوت.");
+            }
+        } catch (error) {
+            statusEl.style.color = "#e74c3c";
+            statusEl.innerText = "❌ خطأ في الاتصال بالإنترنت أو تليجرام.";
+        }
+    }
+
     function addItem() {
         const name = document.getElementById('itemName').value.trim();
         const category = document.getElementById('itemCategory').value;
@@ -207,29 +302,5 @@
             return;
         }
 
-        items.push({ name, category, qty, price });
-        
-        document.getElementById('itemName').value = '';
-        document.getElementById('itemQty').value = '';
-        document.getElementById('itemPrice').value = '';
-        
-        render();
-    }
-
-    function deleteItem(index) {
-        items.splice(index, 1);
-        render();
-    }
-
-    function clearAll() {
-        if (confirm('هل أنت متأكد من مسح جميع المواد؟')) {
-            items = [];
-            render();
-        }
-    }
-
-    render();
-</script>
-
-</body>
-</html>
+        const date = getCurrentDate();
+        const itemTotal = qty * price;
