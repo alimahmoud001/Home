@@ -2,55 +2,50 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>حاسبة تكاليف الإكساء + تليجرام</title>
     <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            color: #333;
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            width: 100%;
+            overflow-x: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            color: #333;
         }
         .container {
-            max-width: 900px;
-            margin: 0 auto;
+            width: 100%;
+            margin: 0;
+            padding: 12px;
             background: #fff;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
         h1 {
             text-align: center;
             color: #2c3e50;
-            margin-bottom: 20px;
-        }
-        .tg-settings {
-            background: #e8f4fd;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border: 1px solid #b6d4fe;
-        }
-        .tg-settings label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
-            color: #084298;
+            font-size: 20px;
+            margin: 5px 0 15px 0;
         }
         .form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .row-split {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 12px;
-            margin-bottom: 15px;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
         input, select, button {
             padding: 12px;
             border: 1px solid #ccc;
             border-radius: 6px;
-            font-size: 15px;
+            font-size: 16px;
             width: 100%;
-            box-sizing: border-box;
         }
         button {
             background-color: #27ae60;
@@ -58,78 +53,86 @@
             border: none;
             font-weight: bold;
             cursor: pointer;
-            transition: background 0.3s;
         }
-        button:hover {
-            background-color: #219150;
+        button:active {
+            opacity: 0.85;
         }
         .btn-tg {
             background-color: #0088cc;
             margin-top: 10px;
         }
-        .btn-tg:hover {
-            background-color: #006699;
+        .btn-test {
+            background-color: #f39c12;
+            margin-bottom: 12px;
+            padding: 10px;
+            font-size: 14px;
         }
         .btn-delete {
             background-color: #e74c3c;
-            padding: 6px 10px;
-            font-size: 13px;
+            padding: 6px 8px;
+            font-size: 12px;
             width: auto;
         }
         .btn-clear {
             background-color: #7f8c8d;
-            margin-top: 15px;
-            width: auto;
-            padding: 8px 15px;
+            margin-top: 10px;
+            padding: 10px;
             font-size: 14px;
+        }
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+            border-top: 1px solid #ddd;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            font-size: 13px;
         }
         th, td {
-            padding: 12px;
+            padding: 8px 6px;
             text-align: right;
             border-bottom: 1px solid #ddd;
+            white-space: nowrap;
         }
         th {
             background-color: #2c3e50;
             color: white;
         }
         .summary {
-            margin-top: 25px;
-            padding: 20px;
+            margin-top: 15px;
+            padding: 15px;
             background-color: #ecf0f1;
-            border-radius: 8px;
+            border-radius: 6px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
         }
         .total-box {
-            font-size: 22px;
+            font-size: 20px;
             font-weight: bold;
             color: #27ae60;
         }
         .category-summary {
-            margin-top: 15px;
+            margin-top: 12px;
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 6px;
         }
         .cat-badge {
             background: #34495e;
             color: white;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 14px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
         }
         .status-msg {
-            margin-top: 10px;
+            margin-top: 8px;
             font-size: 14px;
             font-weight: bold;
             text-align: center;
+            padding: 6px;
         }
     </style>
 </head>
@@ -138,10 +141,7 @@
 <div class="container">
     <h1>حاسبة تكاليف إكساء المنزل</h1>
 
-    <div class="tg-settings">
-        <label for="chatId">معرّف محادثة تليجرام (Chat ID):</label>
-        <input type="text" id="chatId" placeholder="أدخل معرّف المحادثة هنا (مثال: 123456789)" onchange="saveChatId()">
-    </div>
+    <button class="btn-test" onclick="testConnection()">🔔 اختبار الاتصال بالبوت أولاً</button>
 
     <div class="form-grid">
         <input type="text" id="itemName" placeholder="اسم المادة أو العمل">
@@ -155,53 +155,50 @@
             <option value="أجور يد عاملة">أجور يد عاملة</option>
             <option value="أخرى">أخرى</option>
         </select>
-        <input type="number" id="itemQty" placeholder="الكمية" min="0" step="any">
-        <input type="number" id="itemPrice" placeholder="سعر الوحدة" min="0" step="any">
+        <div class="row-split">
+            <input type="number" id="itemQty" placeholder="الكمية" min="0" step="any">
+            <input type="number" id="itemPrice" placeholder="سعر الوحدة" min="0" step="any">
+        </div>
     </div>
     <button onclick="addItem()">+ إضافة وإرسال تقرير لتليجرام</button>
     <div id="statusMsg" class="status-msg"></div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>المادة / البند</th>
-                <th>القسم</th>
-                <th>الكمية</th>
-                <th>سعر الوحدة</th>
-                <th>الإجمالي</th>
-                <th>التاريخ</th>
-                <th>حذف</th>
-            </tr>
-        </thead>
-        <tbody id="itemsTable"></tbody>
-    </table>
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>البند</th>
+                    <th>القسم</th>
+                    <th>الكمية</th>
+                    <th>السعر</th>
+                    <th>الإجمالي</th>
+                    <th>التاريخ</th>
+                    <th>حذف</th>
+                </tr>
+            </thead>
+            <tbody id="itemsTable"></tbody>
+        </table>
+    </div>
 
     <div class="category-summary" id="categorySummary"></div>
 
     <div class="summary">
-        <div>التكلفة الإجمالية للإكساء:</div>
+        <div>الإجمالي الكلي:</div>
         <div class="total-box" id="grandTotal">0</div>
     </div>
 
-    <button class="btn-tg" onclick="sendFullReport()">📤 إرسال التقرير الشامل الآن إلى تليجرام</button>
+    <button class="btn-tg" onclick="sendFullReport()">📤 إرسال التقرير الشامل لتليجرام</button>
     <button class="btn-clear" onclick="clearAll()">مسح جميع البيانات</button>
 </div>
 
 <script>
     const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
+    const CHAT_ID = "910021564";
     let items = JSON.parse(localStorage.getItem('finishingItems')) || [];
-
-    // استرجاع Chat ID المحفوظ
-    document.getElementById('chatId').value = localStorage.getItem('tgChatId') || "";
-
-    function saveChatId() {
-        const chatId = document.getElementById('chatId').value.trim();
-        localStorage.setItem('tgChatId', chatId);
-    }
 
     function getCurrentDate() {
         const now = new Date();
-        return now.toLocaleDateString('ar-EG', {
+        return now.toLocaleDateString('ar-SY', {
             year: 'numeric',
             month: '2-digit',
             day: '2-digit',
@@ -252,17 +249,9 @@
     }
 
     async function sendToTelegram(messageText) {
-        const chatId = document.getElementById('chatId').value.trim();
         const statusEl = document.getElementById('statusMsg');
-
-        if (!chatId) {
-            statusEl.style.color = "#e74c3c";
-            statusEl.innerText = "⚠️ تم الحفظ محلياً، لكن يرجى إدخال معرّف المحادثة (Chat ID) للإرسال إلى تليجرام.";
-            return;
-        }
-
         statusEl.style.color = "#0088cc";
-        statusEl.innerText = "⏳ جاري إرسال التقرير إلى تليجرام...";
+        statusEl.innerText = "⏳ جاري الإرسال إلى تليجرام...";
 
         const url = `https://telegram.org{BOT_TOKEN}/sendMessage`;
 
@@ -271,7 +260,7 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    chat_id: chatId,
+                    chat_id: CHAT_ID,
                     text: messageText,
                     parse_mode: 'HTML'
                 })
@@ -280,15 +269,19 @@
             const data = await response.json();
             if (data.ok) {
                 statusEl.style.color = "#27ae60";
-                statusEl.innerText = "✅ تم إرسال التقرير إلى تليجرام بنجاح!";
+                statusEl.innerText = "✅ تم الإرسال إلى تليجرام بنجاح!";
             } else {
                 statusEl.style.color = "#e74c3c";
-                statusEl.innerText = "❌ فشل الإرسال: " + (data.description || "تأكد من Chat ID ومن تفعيل البوت.");
+                statusEl.innerText = "❌ خطأ من تليجرام: " + data.description;
             }
         } catch (error) {
             statusEl.style.color = "#e74c3c";
-            statusEl.innerText = "❌ خطأ في الاتصال بالإنترنت أو تليجرام.";
+            statusEl.innerText = "❌ فشل الاتصال: تأكد من الإنترنت أو تشغيل VPN.";
         }
+    }
+
+    function testConnection() {
+        sendToTelegram("✅ <b>نجح الربط!</b> البوت جاهز لاستقبال تقارير مصاريف الإكساء.");
     }
 
     function addItem() {
@@ -304,3 +297,15 @@
 
         const date = getCurrentDate();
         const itemTotal = qty * price;
+
+        items.push({ name, category, qty, price, date });
+        render();
+
+        const { grandTotal, categoryTotals } = getCalculations();
+
+        let msg = `🧾 <b>مصروف إكساء جديد</b>\n`;
+        msg += `📅 <b>التاريخ:</b> ${date}\n`;
+        msg += `──────────────\n`;
+        msg += `🔹 <b>البند:</b> ${name}\n`;
+        msg += `📂 <b>القسم:</b> ${category}\n`;
+        msg += `🔢 <b>الكمية:</b> ${qty} × ${price.toLocaleString()}\n`;
