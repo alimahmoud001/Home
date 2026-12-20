@@ -1,311 +1,167 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>حاسبة تكاليف الإكساء + تليجرام</title>
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            overflow-x: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #ffffff;
-            color: #333;
-        }
-        .container {
-            width: 100%;
-            margin: 0;
-            padding: 12px;
-            background: #fff;
-        }
-        h1 {
-            text-align: center;
-            color: #2c3e50;
-            font-size: 20px;
-            margin: 5px 0 15px 0;
-        }
-        .form-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-        .row-split {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-        input, select, button {
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 16px;
-            width: 100%;
-        }
-        button {
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        button:active {
-            opacity: 0.85;
-        }
-        .btn-tg {
-            background-color: #0088cc;
-            margin-top: 10px;
-        }
-        .btn-test {
-            background-color: #f39c12;
-            margin-bottom: 12px;
-            padding: 10px;
-            font-size: 14px;
-        }
-        .btn-delete {
-            background-color: #e74c3c;
-            padding: 6px 8px;
-            font-size: 12px;
-            width: auto;
-        }
-        .btn-clear {
-            background-color: #7f8c8d;
-            margin-top: 10px;
-            padding: 10px;
-            font-size: 14px;
-        }
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            margin-top: 15px;
-            border-top: 1px solid #ddd;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-        th, td {
-            padding: 8px 6px;
-            text-align: right;
-            border-bottom: 1px solid #ddd;
-            white-space: nowrap;
-        }
-        th {
-            background-color: #2c3e50;
-            color: white;
-        }
-        .summary {
-            margin-top: 15px;
-            padding: 15px;
-            background-color: #ecf0f1;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .total-box {
-            font-size: 20px;
-            font-weight: bold;
-            color: #27ae60;
-        }
-        .category-summary {
-            margin-top: 12px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .cat-badge {
-            background: #34495e;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 15px;
-            font-size: 12px;
-        }
-        .status-msg {
-            margin-top: 8px;
-            font-size: 14px;
-            font-weight: bold;
-            text-align: center;
-            padding: 6px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>حاسبة تكاليف إكساء منزل</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:10px;min-height:100vh}
+  .container{max-width:520px;margin:0 auto}
+  h1{font-size:1.25rem;text-align:center;color:#38bdf8;margin:8px 0 4px}
+  .sub{text-align:center;color:#94a3b8;font-size:.8rem;margin-bottom:12px}
+  .card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:12px;margin-bottom:14px}
+  .card h2{font-size:1rem;color:#fbbf24;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+  .addbtn{background:#065f46;color:#d1fae5;border:1px solid #10b981;border-radius:8px;font-size:.75rem;padding:4px 10px;cursor:pointer}
+  .addbtn:active{background:#10b981}
+  table{width:100%;border-collapse:collapse;font-size:.8rem}
+  th{background:#0f172a;color:#7dd3fc;padding:6px 4px;font-weight:600;border-radius:6px}
+  th,td{padding:6px 3px;text-align:center;border-bottom:1px solid #334155}
+  input{width:100%;background:#0b1220;border:1px solid #475569;border-radius:8px;color:#e2e8f0;padding:8px 6px;font-size:.85rem;text-align:center}
+  input:focus{outline:none;border-color:#38bdf8}
+  input[type=text]{text-align:right}
+  .rowtotal{font-weight:700;color:#34d399;white-space:nowrap}
+  .del{background:#7f1d1d;color:#fca5a5;border:none;border-radius:6px;padding:6px 8px;cursor:pointer;font-size:.75rem}
+  .tot-row{background:#14532d;color:#bbf7d0;font-weight:700}
+  .grand{background:#0c4a6e;border:2px solid #0ea5e9;border-radius:14px;padding:14px;text-align:center;margin:16px 0}
+  .grand .lbl{font-size:.9rem;color:#bae6fd}
+  .grand .val{font-size:1.7rem;font-weight:800;color:#22d3ee;margin-top:4px}
+  .btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin-bottom:10px}
+  .btn-send{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
+  .btn-copy{background:#334155;color:#e2e8f0}
+  .btn:active{transform:scale(.98)}
+  .status{text-align:center;font-size:.85rem;min-height:22px;margin-bottom:8px}
+  .ok{color:#34d399}.err{color:#f87171}
+  #report{width:100%;height:160px;background:#0b1220;border:1px solid #475569;border-radius:10px;color:#a5f3fc;font-size:.75rem;padding:8px;font-family:monospace;direction:ltr;text-align:left}
+  .datebox{text-align:center;color:#fbbf24;font-size:.85rem;margin-bottom:10px}
+  @media(max-width:380px){th,td,input{font-size:.72rem;padding:5px 2px}}
+</style>
+<base target="_blank">
 </head>
 <body>
-
 <div class="container">
-    <h1>حاسبة تكاليف إكساء المنزل</h1>
+  <h1>🏠 حاسبة تكاليف إكساء منزل</h1>
+  <div class="sub">مواد البناء • كهرباء • صحية • عمار • بواب • خشب • ألمنيوم • بلاط • طينة • دهان • أخرى</div>
+  <div class="datebox" id="dateBox"></div>
 
-    <button class="btn-test" onclick="testConnection()">🔔 اختبار الاتصال بالبوت أولاً</button>
+  <div id="categories"></div>
 
-    <div class="form-grid">
-        <input type="text" id="itemName" placeholder="اسم المادة أو العمل">
-        <select id="itemCategory">
-            <option value="بلاط وجرانيت">بلاط وجرانيت</option>
-            <option value="كهرباء">كهرباء</option>
-            <option value="صحية">صحية</option>
-            <option value="طينة ودهان">طينة ودهان</option>
-            <option value="ألمنيوم">ألمنيوم</option>
-            <option value="خشب وأبواب">خشب وأبواب</option>
-            <option value="أجور يد عاملة">أجور يد عاملة</option>
-            <option value="أخرى">أخرى</option>
-        </select>
-        <div class="row-split">
-            <input type="number" id="itemQty" placeholder="الكمية" min="0" step="any">
-            <input type="number" id="itemPrice" placeholder="سعر الوحدة" min="0" step="any">
-        </div>
-    </div>
-    <button onclick="addItem()">+ إضافة وإرسال تقرير لتليجرام</button>
-    <div id="statusMsg" class="status-msg"></div>
+  <div class="grand">
+    <div class="lbl">💰 التكلفة الإجمالية لجميع الأعمال</div>
+    <div class="val" id="grandTotal">0 دينار</div>
+  </div>
 
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>البند</th>
-                    <th>القسم</th>
-                    <th>الكمية</th>
-                    <th>السعر</th>
-                    <th>الإجمالي</th>
-                    <th>التاريخ</th>
-                    <th>حذف</th>
-                </tr>
-            </thead>
-            <tbody id="itemsTable"></tbody>
-        </table>
-    </div>
-
-    <div class="category-summary" id="categorySummary"></div>
-
-    <div class="summary">
-        <div>الإجمالي الكلي:</div>
-        <div class="total-box" id="grandTotal">0</div>
-    </div>
-
-    <button class="btn-tg" onclick="sendFullReport()">📤 إرسال التقرير الشامل لتليجرام</button>
-    <button class="btn-clear" onclick="clearAll()">مسح جميع البيانات</button>
+  <button class="btn btn-send" onclick="sendReport()">📤 إرسال التقرير إلى تلغرام</button>
+  <button class="btn btn-copy" onclick="copyReport()">📋 نسخ التقرير (احتياطي)</button>
+  <div class="status" id="status"></div>
+  <textarea id="report" readonly placeholder="التقرير يُولّد هنا تلقائياً..."></textarea>
 </div>
 
 <script>
-    const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
-    const CHAT_ID = "910021564";
-    let items = JSON.parse(localStorage.getItem('finishingItems')) || [];
+const BOT_TOKEN = "9254319157:AAFKUt9d9N8bFCWNkP2Hn2EA2x4YI3Rey9s";
+const CHAT_ID   = "910021564";
 
-    function getCurrentDate() {
-        const now = new Date();
-        return now.toLocaleDateString('ar-SY', {
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-    }
+const CATS = [
+  ["بناء","مواد البناء"],["كهرباء","الأعمال الكهربائية"],["صحية","الأعمال الصحية"],
+  ["عمار","الأعمال العمار/الإنشائية"],["بواب","الأبواب"],["خشب","الأخشاب والنجارة"],
+  ["المنيوم","الألمنيوم والشبابيك"],["بلاط","البلاط والسيراميك"],["طينة","الطينة والمحارة"],
+  ["دهان","الدهانات"],["اخرى","بنود أخرى"]
+];
 
-    function getCalculations() {
-        let grandTotal = 0;
-        let categoryTotals = {};
-        items.forEach(item => {
-            const total = item.qty * item.price;
-            grandTotal += total;
-            categoryTotals[item.category] = (categoryTotals[item.category] || 0) + total;
-        });
-        return { grandTotal, categoryTotals };
-    }
+let idx = 0;
+function addRow(cat){
+  const tb = document.getElementById('tb-'+cat);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><input type="text" placeholder="اسم المادة / البند" oninput="update()"></td>
+    <td><input type="number" min="0" step="any" placeholder="0" oninput="update()"></td>
+    <td><input type="number" min="0" step="any" placeholder="0" oninput="update()"></td>
+    <td class="rowtotal">0</td>
+    <td><button class="del" onclick="this.closest('tr').remove();update()">✖</button></td>`;
+  tb.appendChild(tr);
+}
 
-    function render() {
-        const tbody = document.getElementById('itemsTable');
-        const catSummary = document.getElementById('categorySummary');
-        tbody.innerHTML = '';
-        catSummary.innerHTML = '';
+function build(){
+  const c = document.getElementById('categories');
+  CATS.forEach(([id,name])=>{
+    const div = document.createElement('div');
+    div.className='card';
+    div.innerHTML = `<h2>📦 ${name} <button class="addbtn" onclick="addRow('${id}')">+ إضافة</button></h2>
+      <table><thead><tr><th>المادة / البند</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr></thead>
+      <tbody id="tb-${id}"></tbody>
+      <tfoot><tr class="tot-row"><td colspan="3">مجموع ${name}</td><td id="sum-${id}">0</td><td></td></tr></tfoot></table>`;
+    c.appendChild(div);
+    addRow(id); addRow(id);
+  });
+}
 
-        const { grandTotal, categoryTotals } = getCalculations();
+function fmt(n){ return (Math.round(n*100)/100).toLocaleString('en-US'); }
 
-        items.forEach((item, index) => {
-            const total = item.qty * item.price;
-            const row = `<tr>
-                <td>${item.name}</td>
-                <td>${item.category}</td>
-                <td>${item.qty}</td>
-                <td>${item.price.toLocaleString()}</td>
-                <td><strong>${total.toLocaleString()}</strong></td>
-                <td>${item.date || '-'}</td>
-                <td><button class="btn-delete" onclick="deleteItem(${index})">حذف</button></td>
-            </tr>`;
-            tbody.innerHTML += row;
-        });
+function update(){
+  let grand = 0;
+  CATS.forEach(([id])=>{
+    let sum = 0;
+    document.querySelectorAll('#tb-'+id+' tr').forEach(tr=>{
+      const inp = tr.querySelectorAll('input');
+      const q = parseFloat(inp[1].value)||0, p = parseFloat(inp[2].value)||0;
+      const t = q*p; sum += t;
+      tr.cells[3].textContent = fmt(t);
+    });
+    document.getElementById('sum-'+id).textContent = fmt(sum);
+    grand += sum;
+  });
+  document.getElementById('grandTotal').textContent = fmt(grand)+' دينار';
+  document.getElementById('report').value = makeReport();
+}
 
-        for (const [cat, total] of Object.entries(categoryTotals)) {
-            catSummary.innerHTML += `<span class="cat-badge">${cat}: ${total.toLocaleString()}</span>`;
-        }
+function makeReport(){
+  const now = new Date();
+  const d = now.toLocaleDateString('ar-IQ')+' - '+now.toLocaleTimeString('ar-IQ');
+  let txt = '🏠 *تقرير تكاليف إكساء منزل*\n📅 التاريخ: '+d+'\n━━━━━━━━━━━━━━\n';
+  let grand = 0;
+  CATS.forEach(([id,name])=>{
+    let sum = 0, has = false;
+    document.querySelectorAll('#tb-'+id+' tr').forEach(tr=>{
+      const inp = tr.querySelectorAll('input');
+      const n = inp[0].value.trim(), q = parseFloat(inp[1].value)||0, p = parseFloat(inp[2].value)||0;
+      if(n || q>0 || p>0){ has = true; sum += q*p;
+        txt += '▫️ '+n+' | كمية: '+q+' | سعر: '+fmt(p)+' | إجمالي: '+fmt(q*p)+'\n'; }
+    });
+    if(has) txt += '💠 مجموع '+name+': *'+fmt(sum)+'*\n━━━━━━━━━━━━━━\n';
+    grand += sum;
+  });
+  txt += '💰 *الإجمالي الكلي: '+fmt(grand)+' دينار*';
+  return txt;
+}
 
-        document.getElementById('grandTotal').innerText = grandTotal.toLocaleString();
-        localStorage.setItem('finishingItems', JSON.stringify(items));
-    }
+function setStatus(msg, cls){ const s=document.getElementById('status'); s.textContent=msg; s.className='status '+cls; }
 
-    async function sendToTelegram(messageText) {
-        const statusEl = document.getElementById('statusMsg');
-        statusEl.style.color = "#0088cc";
-        statusEl.innerText = "⏳ جاري الإرسال إلى تليجرام...";
+async function sendReport(){
+  const text = document.getElementById('report').value;
+  if(!text.includes('▫️') && !text.includes('مجموع')){ setStatus('⚠️ أدخل بيانات أولاً','err'); return; }
+  setStatus('⏳ جارٍ الإرسال...','');
+  const url = 'https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage';
+  const payload = {chat_id:CHAT_ID, text:text, parse_mode:'Markdown'};
+  try{
+    const res = await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const j = await res.json();
+    if(j.ok){ setStatus('✅ تم إرسال التقرير بنجاح','ok'); return; }
+    setStatus('❌ رد تلغرام: '+(j.description||'خطأ غير معروف'),'err');
+  }catch(e){
+    setStatus('⚠️ تعذّر الإرسال المباشر من المتصفح (CORS). انسخ التقرير والصقه في المحادثة.','err');
+    copyReport(true);
+  }
+}
 
-        const url = `https://telegram.org{BOT_TOKEN}/sendMessage`;
+async function copyReport(silent){
+  const r = document.getElementById('report');
+  r.select(); r.setSelectionRange(0,999999);
+  try{ await navigator.clipboard.writeText(r.value); if(!silent) setStatus('📋 تم نسخ التقرير','ok'); }
+  catch(e){ document.execCommand('copy'); if(!silent) setStatus('📋 تم نسخ التقرير (طريقة بديلة)','ok'); }
+}
 
-        try {
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: CHAT_ID,
-                    text: messageText,
-                    parse_mode: 'HTML'
-                })
-            });
-
-            const data = await response.json();
-            if (data.ok) {
-                statusEl.style.color = "#27ae60";
-                statusEl.innerText = "✅ تم الإرسال إلى تليجرام بنجاح!";
-            } else {
-                statusEl.style.color = "#e74c3c";
-                statusEl.innerText = "❌ خطأ من تليجرام: " + data.description;
-            }
-        } catch (error) {
-            statusEl.style.color = "#e74c3c";
-            statusEl.innerText = "❌ فشل الاتصال: تأكد من الإنترنت أو تشغيل VPN.";
-        }
-    }
-
-    function testConnection() {
-        sendToTelegram("✅ <b>نجح الربط!</b> البوت جاهز لاستقبال تقارير مصاريف الإكساء.");
-    }
-
-    function addItem() {
-        const name = document.getElementById('itemName').value.trim();
-        const category = document.getElementById('itemCategory').value;
-        const qty = parseFloat(document.getElementById('itemQty').value);
-        const price = parseFloat(document.getElementById('itemPrice').value);
-
-        if (!name || isNaN(qty) || isNaN(price) || qty <= 0 || price < 0) {
-            alert('يرجى إدخال اسم المادة والكمية والسعر بشكل صحيح.');
-            return;
-        }
-
-        const date = getCurrentDate();
-        const itemTotal = qty * price;
-
-        items.push({ name, category, qty, price, date });
-        render();
-
-        const { grandTotal, categoryTotals } = getCalculations();
-
-        let msg = `🧾 <b>مصروف إكساء جديد</b>\n`;
-        msg += `📅 <b>التاريخ:</b> ${date}\n`;
-        msg += `──────────────\n`;
-        msg += `🔹 <b>البند:</b> ${name}\n`;
-        msg += `📂 <b>القسم:</b> ${category}\n`;
-        msg += `🔢 <b>الكمية:</b> ${qty} × ${price.toLocaleString()}\n`;
+document.getElementById('dateBox').textContent = '📅 '+new Date().toLocaleDateString('ar-IQ',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+build();
+update();
+</script>
+</body>
+</html>
